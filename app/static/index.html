@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Крестики-нолики</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1e1f26; color: #eee;
+      display: flex; flex-direction: column; align-items: center;
+      margin: 0; padding: 40px 16px;
+    }
+    h1 { margin: 0 0 16px; }
+    .controls { display: flex; gap: 12px; margin-bottom: 16px; }
+    select, button {
+      font-size: 16px; padding: 8px 14px; border-radius: 8px;
+      border: 1px solid #555; background: #2c2e38; color: #eee; cursor: pointer;
+    }
+    .board {
+      display: grid; grid-template-columns: repeat(3, 100px); gap: 8px;
+    }
+    .cell {
+      width: 100px; height: 100px; font-size: 56px; font-weight: bold;
+      background: #2c2e38; border: none; border-radius: 12px;
+    }
+    .cell:hover:enabled { background: #3a3d4a; }
+    .cell.X { color: #4fc3f7; }
+    .cell.O { color: #ff8a65; }
+    .cell.win { background: #2e7d32; }
+    #status { font-size: 20px; margin: 20px 0; min-height: 28px; }
+    footer { color: #777; font-size: 13px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Крестики-нолики</h1>
+  <div class="controls">
+    <select id="difficulty">
+      <option value="hard">Сложно</option>
+      <option value="easy">Легко</option>
+    </select>
+    <button id="new-game">Новая игра</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div id="status"></div>
+  <footer>версия: <span id="version">…</span></footer>
+
+<script>
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const MESSAGES = {
+    in_progress: "Ваш ход (вы — X)",
+    x_won: "🎉 Вы победили!",
+    o_won: "🤖 Компьютер победил",
+    draw: "🤝 Ничья",
+  };
+
+  let board, status, busy;
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+
+  function newGame() {
+    board = Array(9).fill("");
+    status = "in_progress";
+    busy = false;
+    render();
+  }
+
+  function render() {
+    const winLine = LINES.find(([a,b,c]) => board[a] && board[a] === board[b] && board[a] === board[c]) || [];
+    boardEl.innerHTML = "";
+    board.forEach((value, i) => {
+      const btn = document.createElement("button");
+      btn.className = "cell " + value + (winLine.includes(i) ? " win" : "");
+      btn.textContent = value;
+      btn.disabled = busy || value !== "" || status !== "in_progress";
+      btn.onclick = () => makeMove(i);
+      boardEl.appendChild(btn);
+    });
+    statusEl.textContent = MESSAGES[status];
+  }
+
+  async function makeMove(position) {
+    busy = true;
+    render();
+    try {
+      const res = await fetch("/api/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          board, position,
+          difficulty: document.getElementById("difficulty").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Ошибка сервера");
+      board = data.board;
+      status = data.status;
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  document.getElementById("new-game").onclick = newGame;
+  fetch("/version").then(r => r.json()).then(d => {
+    document.getElementById("version").textContent = d.version;
+  });
+  newGame();
+</script>
+</body>
+</html>
