@@ -1,0 +1,8 @@
+apiVersion: v2
+name: tic-tac-toe
+description: Игра крестики-нолики (FastAPI)
+type: application
+# Версия самого чарта. Меняй, когда меняешь шаблоны.
+version: 0.1.0
+# Версия приложения: подставляется как тег образа, если image.tag пустой.
+appVersion: "5552cca9efdf62d53fcc889e78afcc703d0ab804"

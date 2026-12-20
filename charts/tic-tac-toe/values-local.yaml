@@ -1,0 +1,8 @@
+# Локальный кластер Docker Desktop.
+# helm upgrade --install ttt charts/tic-tac-toe -f charts/tic-tac-toe/values-local.yaml
+
+replicaCount: 1
+
+# Секрет создаётся вручную из временного токена ECR (живёт 12 часов).
+imagePullSecrets:
+  - name: ecr-pull

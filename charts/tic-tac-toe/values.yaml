@@ -1,0 +1,48 @@
+# Значения по умолчанию (для EKS). Под каждое окружение их переопределяет
+# свой файл, например values-local.yaml.
+
+replicaCount: 2
+
+image:
+  repository: 636768316295.dkr.ecr.eu-central-1.amazonaws.com/tic-tac-toe
+  # Пусто = берём appVersion из Chart.yaml. Позже тег будет менять CI (GitOps).
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# В EKS узлы тянут из ECR по своей IAM-роли, секрет не нужен.
+# Локально нужен секрет с токеном ECR (см. values-local.yaml).
+imagePullSecrets: []
+
+containerPort: 8000
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Внешний доступ. Включим на этапе с AWS Load Balancer Controller.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+
+resources:
+  requests:
+    cpu: 50m # 0,05 ядра — с запасом над измеренным
+    memory: 64Mi # ~35 МиБ реально + запас
+  limits:
+    cpu: 250m # потолок, чтобы под не съел весь узел
+    memory: 128Mi # выше — OOMKilled
+
+# UID пользователя appuser из Dockerfile. Kubernetes проверяет runAsNonRoot
+# только по числовому UID, имя пользователя он не видит.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
