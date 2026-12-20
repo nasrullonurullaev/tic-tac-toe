@@ -16,6 +16,19 @@ variable "github_repo" {
   default     = "nasrullonurullaev/tic-tac-toe"
 }
 
+# ID видны в https://api.github.com/repos/<owner>/<repo> (поля owner.id и id).
+variable "github_owner_id" {
+  description = "Неизменяемый числовой ID владельца репозитория на GitHub"
+  type        = string
+  default     = "61620246"
+}
+
+variable "github_repo_id" {
+  description = "Неизменяемый числовой ID репозитория на GitHub"
+  type        = string
+  default     = "1502401232"
+}
+
 variable "github_branch" {
   description = "Ветка, из которой разрешено пушить образы"
   type        = string

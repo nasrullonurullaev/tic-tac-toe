@@ -1,5 +1,10 @@
 # GitHub Actions получает ВРЕМЕННЫЙ доступ к AWS через OIDC — без ключей в секретах GitHub.
 
+locals {
+  github_owner     = split("/", var.github_repo)[0]
+  github_repo_name = split("/", var.github_repo)[1]
+}
+
 # 1. AWS доверяет токенам, которые выдаёт GitHub Actions.
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
@@ -24,10 +29,18 @@ data "aws_iam_policy_document" "github_assume" {
     }
 
     # Ключевое условие: без него роль мог бы взять ЛЮБОЙ репозиторий на GitHub.
+    # GitHub присылает sub в формате с неизменяемыми ID владельца и репозитория:
+    #   repo:owner@<owner_id>/name@<repo_id>:ref:refs/heads/main
+    # ID не меняются при переименовании, поэтому чужой репозиторий с тем же
+    # именем (после удаления/переименования твоего) роль взять не сможет.
+    # Старый формат без ID оставлен на случай, если GitHub пришлёт его.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"]
+      values = [
+        "repo:${local.github_owner}@${var.github_owner_id}/${local.github_repo_name}@${var.github_repo_id}:ref:refs/heads/${var.github_branch}",
+        "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}",
+      ]
     }
   }
 }
