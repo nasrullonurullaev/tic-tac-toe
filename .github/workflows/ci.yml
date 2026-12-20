@@ -56,5 +56,7 @@ jobs:
           push: true
           tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
           build-args: APP_VERSION=${{ github.sha }}
+          # Без attestation: один манифест на сборку, ECR сканирует его по тегу.
+          provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
