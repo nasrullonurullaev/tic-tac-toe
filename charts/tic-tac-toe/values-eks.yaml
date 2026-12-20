@@ -1,0 +1,12 @@
+# EKS: выводим игру наружу через ALB.
+# helm upgrade --install ttt charts/tic-tac-toe -f charts/tic-tac-toe/values-eks.yaml
+
+ingress:
+  enabled: true
+  className: alb # класс создаёт AWS Load Balancer Controller
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing # публичный ALB
+    alb.ingress.kubernetes.io/target-type: ip # трафик сразу на IP подов
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+  # Домена пока нет: ALB отвечает на любой Host. Добавим на этапе с Route 53.
+  host: ""
