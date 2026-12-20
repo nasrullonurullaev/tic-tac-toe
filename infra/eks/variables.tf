@@ -18,6 +18,22 @@ variable "kubernetes_version" {
   default = "1.37"
 }
 
+variable "domain_name" {
+  type    = string
+  default = "nasrullonurullaev.com"
+}
+
+# Откуда Argo CD берёт манифесты. Репозиторий публичный, ключи не нужны.
+variable "gitops_repo_url" {
+  type    = string
+  default = "https://github.com/nasrullonurullaev/tic-tac-toe.git"
+}
+
+variable "gitops_revision" {
+  type    = string
+  default = "main"
+}
+
 variable "vpc_cidr" {
   type    = string
   default = "10.0.0.0/16"

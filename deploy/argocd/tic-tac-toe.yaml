@@ -1,0 +1,29 @@
+# Игра: Argo CD берёт Helm-чарт из этого же репозитория и держит его
+# в кластере таким, как он описан в ветке main.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tic-tac-toe
+  namespace: argocd
+  # При удалении приложения Argo CD удалит и его ресурсы (Ingress → ALB).
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nasrullonurullaev/tic-tac-toe.git
+    targetRevision: main
+    path: charts/tic-tac-toe
+    helm:
+      releaseName: ttt
+      valueFiles:
+        - values-eks.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tic-tac-toe
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

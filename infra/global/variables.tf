@@ -41,6 +41,12 @@ variable "ecr_repository_name" {
   default     = "tic-tac-toe"
 }
 
+variable "domain_name" {
+  description = "Домен, зарегистрированный в Route 53 (зона создана при регистрации)"
+  type        = string
+  default     = "nasrullonurullaev.com"
+}
+
 variable "ecr_keep_images" {
   description = "Сколько последних образов хранить в ECR"
   type        = number

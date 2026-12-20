@@ -1,8 +1,8 @@
 # AWS Load Balancer Controller: видит в кластере Ingress с классом "alb"
 # и создаёт под него Application Load Balancer в AWS.
 #
-# ВАЖНО перед terraform destroy: сначала удали приложения с Ingress
-# (helm uninstall ttt). Балансировщик создаёт контроллер, а не Terraform;
+# ВАЖНО перед terraform destroy: сначала удали приложения (см. output
+# before_destroy). Балансировщик создаёт контроллер, а не Terraform;
 # если снести контроллер раньше, ALB останется висеть, а destroy VPC
 # зависнет на его security group.
 

@@ -1,5 +1,5 @@
-# EKS: выводим игру наружу через ALB.
-# helm upgrade --install ttt charts/tic-tac-toe -f charts/tic-tac-toe/values-eks.yaml
+# EKS: игра снаружи через ALB по https://tic-tac-toe.nasrullonurullaev.com
+# Ставит Argo CD (deploy/argocd/tic-tac-toe.yaml), руками helm не нужен.
 
 ingress:
   enabled: true
@@ -8,5 +8,8 @@ ingress:
     alb.ingress.kubernetes.io/scheme: internet-facing # публичный ALB
     alb.ingress.kubernetes.io/target-type: ip # трафик сразу на IP подов
     alb.ingress.kubernetes.io/healthcheck-path: /healthz
-  # Домена пока нет: ALB отвечает на любой Host. Добавим на этапе с Route 53.
-  host: ""
+    # HTTPS на 443; сертификат ALB находит в ACM сам по host ниже.
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443" # http → https
+  # По этому имени ExternalDNS создаст запись в Route 53.
+  host: tic-tac-toe.nasrullonurullaev.com
