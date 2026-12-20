@@ -1,4 +1,4 @@
 # Этот файл меняет CI (job deploy в .github/workflows/ci.yml) после каждой
 # сборки. Argo CD видит новый коммит и выкатывает образ. Руками не правь.
 image:
-  tag: "5552cca9efdf62d53fcc889e78afcc703d0ab804"
+  tag: "8b515d6c3465bac7ab5f4cbc17d3258ce4ab7ae5"
