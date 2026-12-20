@@ -18,6 +18,7 @@ spec:
       releaseName: ttt
       valueFiles:
         - values-eks.yaml
+        - values-image.yaml # тег образа, его обновляет CI
   destination:
     server: https://kubernetes.default.svc
     namespace: tic-tac-toe
