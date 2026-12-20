@@ -15,6 +15,13 @@ imagePullSecrets: []
 
 containerPort: 8000
 
+# Плавная остановка пода. Под ещё отвечает preStopSleepSeconds после того,
+# как его начали удалять: за это время балансировщик успевает убрать его
+# из списка целей и перестать слать туда запросы.
+preStopSleepSeconds: 15
+# Сколько всего ждать до принудительного kill (больше preStop + завершение).
+terminationGracePeriodSeconds: 45
+
 service:
   type: ClusterIP
   port: 80

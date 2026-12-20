@@ -8,6 +8,9 @@ ingress:
     alb.ingress.kubernetes.io/scheme: internet-facing # публичный ALB
     alb.ingress.kubernetes.io/target-type: ip # трафик сразу на IP подов
     alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    # Сколько ALB держит удаляемый под в draining (по умолчанию 300 с).
+    # Больше preStop (15 с), чтобы успели доработать начатые запросы.
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30
     # HTTPS на 443; сертификат ALB находит в ACM сам по host ниже.
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
     alb.ingress.kubernetes.io/ssl-redirect: "443" # http → https

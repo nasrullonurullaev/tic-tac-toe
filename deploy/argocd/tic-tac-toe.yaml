@@ -28,3 +28,9 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    # Метка на namespace включает readiness gate: AWS Load Balancer Controller
+    # не даст новому поду стать Ready, пока ALB не признает его healthy.
+    # Иначе rollout удалит старые поды раньше, чем ALB начнёт слать трафик в новые.
+    managedNamespaceMetadata:
+      labels:
+        elbv2.k8s.aws/pod-readiness-gate-inject: enabled

@@ -20,6 +20,7 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       containers:
         - name: app
           image: "{{ .Values.image.repository }}:{{ include "ttt.tag" . }}"
@@ -29,6 +30,13 @@ spec:
               containerPort: {{ .Values.containerPort }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
+          {{- with .Values.preStopSleepSeconds }}
+          # Встроенная пауза Kubernetes: не нужен бинарник sleep в образе.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ . }}
+          {{- end }}
           # readiness: не слать трафик, пока не готов.
           readinessProbe:
             httpGet:
